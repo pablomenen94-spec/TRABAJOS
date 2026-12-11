@@ -1,0 +1,122 @@
+﻿id,producto,precio_unitario,stock,fecha_vencimiento
+1,Arroz blanco envejecido - Gustadina (libra al granel),0.55,50,2027-04-15
+2,Arroz blanco - Rico Arroz (libra al granel),0.5,45,2027-03-20
+3,Arroz flor - Conejo (libra al granel),0.55,40,2027-05-10
+4,Arroz envejecido - Macareño (libra al granel),0.55,35,2027-04-02
+5,Arroz blanco - Lulú (libra al granel),0.5,30,2027-06-18
+6,Arroz blanco - Arroz de la Abuela (libra al granel),0.5,30,2027-05-25
+7,Arroz blanco - Oso (libra al granel),0.5,25,2027-04-12
+8,Arroz blanco - Flor (libra al granel),0.55,25,2027-07-01
+9,Arroz blanco - Súper Extra (libra al granel),0.55,30,2027-06-05
+10,Lenteja / Fréjol / Garbanzo - Facundo (funda 500 g),1.35,20,2027-02-28
+11,Lenteja / Fréjol - Gustadina (funda 500 g),1.3,18,2027-03-15
+12,Lenteja / Arveja seca - La Pradera (funda 500 g),1.25,15,2027-04-10
+13,Granos secos variados - Mascorona (funda 500 g),1.2,15,2027-01-25
+14,Granos secos variados - Eureka (funda 500 g),1.2,12,2027-05-14
+15,Granos secos variados - Del Campo (funda 500 g),1.15,12,2027-03-30
+16,Tallarín / Spaghetti / Lazo - Don Vittorio (funda 400 g),0.95,25,2027-06-20
+17,Fideo cabello de ángel / Tallarín - Toscana (funda 400 g),0.85,22,2027-05-18
+18,Fideo tallarín / Codito - Amancay (funda 400 g),0.8,20,2027-04-22
+19,Fideo tallarín - Cayambe (funda 400 g),0.75,20,2027-03-11
+20,Fideo rápido / Tallarín chino - Oriental (paquete 85 g),0.45,36,2027-01-04
+21,Fideo económico - Sumar (funda 400 g),0.65,24,2027-02-19
+22,Pasta corta / Larga - Pasteroni (funda 400 g),0.9,15,2027-07-12
+23,Spaghetti / Penne - Barilla (caja 500 g),1.85,10,2027-09-30
+24,Fideo tallarín - La Favorita (funda 400 g),0.85,18,2027-04-08
+25,Harina de trigo - Ya (funda 500 g),0.95,18,2027-01-08
+26,Harina de trigo - Santa Lucía (funda 500 g),0.85,15,2027-02-14
+27,Harina de trigo - Del Sol (funda 500 g),0.8,15,2027-03-05
+28,Harina de trigo - Castilla (funda 500 g),0.85,12,2027-04-19
+29,Harina de maíz precocida - Harina P.A.N. (funda 1 kg),1.75,16,2027-05-22
+30,Harina de maíz precocida - Doña Arepa (funda 1 kg),1.6,14,2027-04-28
+31,Polvo de hornear / Gelatina - Royal (sobre / caja),0.6,30,2027-08-15
+32,Avena en hojuelas / Molida - Quaker (funda 250 g),0.75,20,2026-12-28
+33,Avena en hojuelas - Avena Ya (funda 250 g),0.65,18,2027-01-18
+34,Avena en hojuelas - Polaca (funda 250 g),0.65,15,2027-02-09
+35,Avena con leche / Cereal - Toni (caja / funda),0.85,16,2026-12-22
+36,Corn Flakes / Chocapic / Fitness - Nestlé (caja 300 g),2.6,10,2027-05-04
+37,Zucaritas / Corn Flakes - Kellogg's (caja 300 g),2.75,10,2027-06-11
+38,Granola / Avena - Nature's Heart (funda 250 g),2.4,8,2027-04-17
+39,Atún en aceite / agua - Real (lata 140 g),1.35,24,2027-10-12
+40,Atún lomitos en aceite / agua - Van Camp's (lata 140 g),1.45,24,2027-11-05
+41,Atún en aceite / Sardinas - Isabel (lata 140 g),1.3,20,2027-09-18
+42,Atún en aceite - Campos (lata 140 g),1.25,18,2027-08-24
+43,Atún en aceite - Montecristi (lata 140 g),1.15,18,2027-07-30
+44,Atún / Sardinas en salsa de tomate - Gustamar (lata 155 g),0.95,22,2027-08-14
+45,Sardinas en salsa de tomate - Tariko (lata 155 g),0.9,20,2027-06-29
+46,Maíz dulce / Arvejas / Palmito - Snob (lata 300 g),1.65,12,2027-09-10
+47,Fréjol negro / Garbanzo cocido - Facundo (lata 300 g),1.45,12,2027-08-03
+48,Maíz dulce / Champiñones - Gustadina (lata 300 g),1.55,12,2027-07-21
+49,Duraznos en almíbar / Maíz - Del Monte (lata 420 g),2.25,10,2027-10-25
+50,Fréjoles / Gandules - Goya (lata 425 g),1.75,10,2027-09-14
+51,Mermeladas / Conservas - Helios (frasco 250 g),2.1,10,2027-11-19
+52,Jamonilla / Salchichas enlatadas - Plumrose (lata 180 g),1.85,15,2027-08-29
+53,Salchichas / Paté enlatado - Oderich (lata 180 g),1.35,16,2027-07-16
+54,Jamonilla enlatada - Tulip (lata 200 g),1.95,12,2027-09-22
+55,Salchichas enlatadas - La Europea (lata 180 g),1.6,12,2027-06-15
+56,Aceite vegetal / Girasol - La Favorita (botella 900 ml),2.5,18,2027-05-12
+57,Aceite 100% girasol - Girasol (botella 900 ml),2.75,15,2027-06-08
+58,Aceite vegetal - Alesol (botella 900 ml),2.3,18,2027-04-25
+59,Aceite de palma / Vegetal - Sabrosón (funda 250 ml),0.75,25,2027-01-06
+60,Aceite vegetal - Palma de Oro (botella 900 ml),2.2,16,2027-03-19
+61,Aceite vegetal - Cocinero (funda 250 ml),0.75,24,2027-02-11
+62,Aceite vegetal - Criollo (botella 900 ml),2.25,15,2027-04-04
+63,Aceite de oliva - Carbonell (botella 250 ml),3.9,8,2027-10-01
+64,Margarina en tarrina / barra - Bonella (tarrina 250 g),1.35,16,2027-02-22
+65,Margarina de mesa - Rama (tarrina 250 g),1.3,14,2027-03-10
+66,Margarina de cocina - Regia (barra 250 g),1.1,15,2027-01-29
+67,Margarina - Girasol (tarrina 250 g),1.4,12,2027-03-26
+68,Margarina - Imperial (barra 200 g),0.95,15,2027-02-17
+69,Caldo de gallina / Sazón / Jugo - Maggi (cubo / sobre),0.2,60,2027-07-08
+70,Caldo en cubo / Sopas de sobre - Knorr (cubo / sobre),0.2,50,2027-06-24
+71,Salsa de tomate / Mayonesa - Los Andes (sachet 100 g),0.65,24,2027-03-14
+72,Salsa de tomate / Mayonesa / Mostaza - Gustadina (sachet 100 g),0.65,24,2027-04-01
+73,Salsa de tomate ketchup - Heinz (frasco 250 g),1.75,12,2027-08-19
+74,Salsa de soya / Salsa china - Oriental (frasco 150 ml),0.95,18,2027-09-05
+75,Especias / Condimentos - McCormick (sobre 25 g),0.5,30,2027-10-18
+76,Aliño completo / Comino / Pimienta - Ile (sobre 30 g),0.45,35,2027-08-30
+77,Sal refinada yodada - Cris-Sal (funda 1 kg),0.55,25,2027-12-11
+78,Sal de mesa - Ecuasal (funda 1 kg),0.5,20,2027-12-11
+79,Azúcar blanca / Morena - Valdez (funda 1 kg),1.15,30,2027-07-15
+80,Azúcar blanca / Morena - San Carlos (funda 1 kg),1.15,28,2027-06-30
+81,Azúcar blanca - Monterrey (funda 1 kg),1.1,20,2027-05-20
+82,Azúcar blanca - Iancarina (funda 1 kg),1.1,20,2027-06-12
+83,Azúcar blanca - La Troncal (funda 1 kg),1.1,18,2027-05-28
+84,Café soluble Tradición / Clásico - Nescafé (sobre 10 g),0.25,60,2027-08-10
+85,Café soluble - Oro (sobre 10 g),0.15,60,2027-07-22
+86,Café soluble - Pres2 (sobre 10 g),0.15,50,2027-06-19
+87,Café liofilizado - Buen Día (frasco 50 g),2.85,10,2027-09-28
+88,Café tostado y molido - Minerva (funda 200 g),2.4,12,2027-04-14
+89,Café liofilizado / Molido - Juan Valdez (frasco 50 g),3.5,8,2027-10-15
+90,Café molido - Gardella (funda 200 g),2.1,10,2027-03-29
+91,Bebida achocolatada en polvo - Milo (sobre 20 g),0.35,40,2027-05-07
+92,Cacao en polvo - Nesquik (sobre 20 g),0.3,35,2027-04-21
+93,Cocoa en polvo - Cocoa Ricacao (funda 100 g),0.9,18,2027-06-14
+94,Mezcla achocolatada en polvo - Chocolisto (sobre 20 g),0.3,35,2027-05-16
+95,Leche entera / Semidescremada UHT - Vita (funda 900 ml),1.05,24,2026-12-20
+96,Leche entera UHT / Funda larga vida - Nutri (funda 900 ml),1.0,24,2026-12-26
+97,Leche entera / Chocolatada UHT - Toni (cartón 1 L),1.25,18,2027-01-03
+98,Leche entera UHT - Reyleche (funda 900 ml),0.95,20,2026-12-19
+99,Leche UHT - Parmalat (cartón 1 L),1.2,12,2027-01-12
+100,Leche UHT - Alpina (cartón 1 L),1.25,12,2027-01-15
+101,Leche UHT - La Vaquita (funda 900 ml),0.95,18,2026-12-24
+102,Leche entera en polvo - Nido (funda 120 g),1.65,15,2027-06-02
+103,Leche en polvo - Anchor (funda 120 g),1.55,15,2027-05-24
+104,Leche en polvo - Klim (funda 120 g),1.6,12,2027-06-17
+105,Galletas wafer rellenas - Amor (paquete 100 g),0.65,24,2027-03-08
+106,Galletas dulces - Ricas (paquete 120 g),0.6,24,2027-02-26
+107,Galletas tipo María - María (paquete 150 g),0.65,20,2027-04-06
+108,Galletas saladas - Saltinas (taco 150 g),0.75,20,2027-03-17
+109,Galletas semidulces - Ducales (taco 150 g),0.95,18,2027-04-11
+110,Galletas saladas individuales - Club Social (paquete 26 g),0.35,36,2027-02-05
+111,Galletas de chocolate rellenas - Oreo (paquete 36 g),0.45,36,2027-05-02
+112,Galletas saladas - Ritz (paquete 34 g),0.4,30,2027-03-23
+113,Galletas rellenas - Festival (paquete 44 g),0.4,30,2027-04-09
+114,Galletas con chispas de chocolate - Chokis (paquete 38 g),0.45,28,2027-03-28
+115,Galletas rellenas - Muecas (paquete 40 g),0.35,25,2027-02-12
+116,Tigretón / Bony / Ronditos - Inalecsa (unidad),0.5,24,2026-12-27
+117,Doritos / Ruffles / Lay's / Cheetos - Frito-Lay (funda 40 g),0.6,30,2027-01-20
+118,Tostitos / Nachos / Chifles - Inalecsa (funda 45 g),0.5,25,2027-02-02
+119,Chifles / Tostado - Sarita (funda 40 g),0.35,30,2027-01-14
+120,Tortillas de maíz - Tortolines (funda 45 g),0.5,24,2027-02-08
+121,Snacks de maíz - Banchis (funda 35 g),0.35,30,2027-01-22

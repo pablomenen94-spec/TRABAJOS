@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Control de Inventario FEFO</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --green-bg: #dcfce7;
+    --green-text: #166534;
+    --yellow-bg: #fef3c7;
+    --yellow-text: #92400e;
+    --red-bg: #fee2e2;
+    --red-text: #991b1b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header {
+    background: var(--card);
+    padding: 20px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; color: #0f172a; }
+  header p { font-size: 0.875rem; color: var(--muted); }
+  .date-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+  .date-control input {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--card);
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .kpi-card .label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-card .value { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
+  .kpi-card.warn { border-left: 4px solid #f59e0b; }
+  .kpi-card.warn .value { color: #b45309; }
+  .kpi-card.danger { border-left: 4px solid #ef4444; }
+  .kpi-card.danger .value { color: #b91c1c; }
+  .kpi-card.ok { border-left: 4px solid #22c55e; }
+  .kpi-card.ok .value { color: #15803d; }
+  .kpi-card.info { border-left: 4px solid var(--primary); }
+
+  .toolbar {
+    background: var(--card);
+    padding: 16px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search-box {
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    min-width: 260px;
+    font-size: 0.9rem;
+  }
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-sm { padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; }
+
+  .table-wrap {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+  th {
+    background: #f8fafc;
+    padding: 12px 16px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover { background: #f8fafc; }
+  tr.row-warn { background: #fffbeb; }
+  tr.row-warn:hover { background: #fef3c7; }
+  tr.row-danger { background: #fef2f2; }
+  tr.row-danger:hover { background: #fee2e2; }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--green-bg); color: var(--green-text); }
+  .badge-warn { background: var(--yellow-bg); color: var(--yellow-text); }
+  .badge-danger { background: var(--red-bg); color: var(--red-text); }
+
+  .stock-controls { display: flex; align-items: center; gap: 6px; }
+  .stock-val { font-weight: 700; min-width: 28px; text-align: center; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+  }
+  .modal h2 { font-size: 1.15rem; margin-bottom: 16px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+  .form-group input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .footer-note {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Sistema de Control de Inventario, Precios y Alertas de Caducidad (Método FEFO)</h1>
+      <p>Ordenado automáticamente por fecha de vencimiento más próxima (Primero en Caducar, Primero en Salir)</p>
+    </div>
+    <div class="date-control">
+      <label for="refDate"><strong>Fecha de corte:</strong></label>
+      <input type="date" id="refDate" >
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card info">
+      <div class="label">Total Productos</div>
+      <div class="value" id="kpiTotalItems">0</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="label">Próximos a Caducar (≤ 30d)</div>
+      <div class="value" id="kpiWarnItems">0</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="label">Ya Vencidos (&lt; 0d)</div>
+      <div class="value" id="kpiDangerItems">0</div>
+    </div>
+    <div class="kpi-card ok">
+      <div class="label">Vigentes (&gt; 30d)</div>
+      <div class="value" id="kpiOkItems">0</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="label">Valor en Riesgo (≤ 30d)</div>
+      <div class="value" id="kpiRiskValue">$0.00</div>
+    </div>
+    <div class="kpi-card info">
+      <div class="label">Valor Total Stock</div>
+      <div class="value" id="kpiTotalValue">$0.00</div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="filters">
+      <input type="text" id="searchInput" class="search-box" placeholder="Buscar producto o marca (ej. Leche, Atún, Arroz)...">
+      <button class="btn active" data-filter="ALL">Todos</button>
+      <button class="btn" data-filter="WARN">⚠️ Próximos a caducar</button>
+      <button class="btn" data-filter="DANGER">🚨 Vencidos</button>
+      <button class="btn" data-filter="OK">🟢 Vigentes</button>
+    </div>
+    <div class="filters">
+      <button class="btn btn-primary" id="btnOpenModal">+ Nuevo Producto</button>
+      <button class="btn" id="btnExportCSV">Descargar CSV</button>
+      <button class="btn" id="btnReset">Restaurar Datos Originales</button>
+    </div>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Producto y Presentación</th>
+          <th>Precio Unit.</th>
+          <th>Stock</th>
+          <th>Valor Total</th>
+          <th>Vencimiento</th>
+          <th>Días Restantes</th>
+          <th>Estado FEFO</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    <span>Los cambios en el stock o nuevos productos se guardan automáticamente en este navegador (LocalStorage).</span>
+    <span id="visibleCount">Mostrando 0 productos</span>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="productModal">
+  <div class="modal">
+    <h2>Agregar Producto al Inventario</h2>
+    <form id="productForm">
+      <div class="form-group">
+        <label>Producto y Presentación</label>
+        <input type="text" id="prodName" required placeholder="Ej. Yogur natural - Toni (envase 500 g)">
+      </div>
+      <div class="form-group">
+        <label>Precio Unitario ($)</label>
+        <input type="number" id="prodPrice" step="0.01" min="0.01" required placeholder="1.50">
+      </div>
+      <div class="form-group">
+        <label>Stock Inicial (Unidades)</label>
+        <input type="number" id="prodStock" step="1" min="0" required placeholder="12">
+      </div>
+      <div class="form-group">
+        <label>Fecha de Vencimiento</label>
+        <input type="date" id="prodExpiry" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelModal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar Producto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const INITIAL_DATA = [{"id": 1, "name": "Arroz blanco envejecido - Gustadina (libra al granel)", "price": 0.55, "stock": 50, "expiry": "2027-04-15"}, {"id": 2, "name": "Arroz blanco - Rico Arroz (libra al granel)", "price": 0.5, "stock": 45, "expiry": "2027-03-20"}, {"id": 3, "name": "Arroz flor - Conejo (libra al granel)", "price": 0.55, "stock": 40, "expiry": "2027-05-10"}, {"id": 4, "name": "Arroz envejecido - Macareño (libra al granel)", "price": 0.55, "stock": 35, "expiry": "2027-04-02"}, {"id": 5, "name": "Arroz blanco - Lulú (libra al granel)", "price": 0.5, "stock": 30, "expiry": "2027-06-18"}, {"id": 6, "name": "Arroz blanco - Arroz de la Abuela (libra al granel)", "price": 0.5, "stock": 30, "expiry": "2027-05-25"}, {"id": 7, "name": "Arroz blanco - Oso (libra al granel)", "price": 0.5, "stock": 25, "expiry": "2027-04-12"}, {"id": 8, "name": "Arroz blanco - Flor (libra al granel)", "price": 0.55, "stock": 25, "expiry": "2027-07-01"}, {"id": 9, "name": "Arroz blanco - Súper Extra (libra al granel)", "price": 0.55, "stock": 30, "expiry": "2027-06-05"}, {"id": 10, "name": "Lenteja / Fréjol / Garbanzo - Facundo (funda 500 g)", "price": 1.35, "stock": 20, "expiry": "2027-02-28"}, {"id": 11, "name": "Lenteja / Fréjol - Gustadina (funda 500 g)", "price": 1.3, "stock": 18, "expiry": "2027-03-15"}, {"id": 12, "name": "Lenteja / Arveja seca - La Pradera (funda 500 g)", "price": 1.25, "stock": 15, "expiry": "2027-04-10"}, {"id": 13, "name": "Granos secos variados - Mascorona (funda 500 g)", "price": 1.2, "stock": 15, "expiry": "2027-01-25"}, {"id": 14, "name": "Granos secos variados - Eureka (funda 500 g)", "price": 1.2, "stock": 12, "expiry": "2027-05-14"}, {"id": 15, "name": "Granos secos variados - Del Campo (funda 500 g)", "price": 1.15, "stock": 12, "expiry": "2027-03-30"}, {"id": 16, "name": "Tallarín / Spaghetti / Lazo - Don Vittorio (funda 400 g)", "price": 0.95, "stock": 25, "expiry": "2027-06-20"}, {"id": 17, "name": "Fideo cabello de ángel / Tallarín - Toscana (funda 400 g)", "price": 0.85, "stock": 22, "expiry": "2027-05-18"}, {"id": 18, "name": "Fideo tallarín / Codito - Amancay (funda 400 g)", "price": 0.8, "stock": 20, "expiry": "2027-04-22"}, {"id": 19, "name": "Fideo tallarín - Cayambe (funda 400 g)", "price": 0.75, "stock": 20, "expiry": "2027-03-11"}, {"id": 20, "name": "Fideo rápido / Tallarín chino - Oriental (paquete 85 g)", "price": 0.45, "stock": 36, "expiry": "2027-01-04"}, {"id": 21, "name": "Fideo económico - Sumar (funda 400 g)", "price": 0.65, "stock": 24, "expiry": "2027-02-19"}, {"id": 22, "name": "Pasta corta / Larga - Pasteroni (funda 400 g)", "price": 0.9, "stock": 15, "expiry": "2027-07-12"}, {"id": 23, "name": "Spaghetti / Penne - Barilla (caja 500 g)", "price": 1.85, "stock": 10, "expiry": "2027-09-30"}, {"id": 24, "name": "Fideo tallarín - La Favorita (funda 400 g)", "price": 0.85, "stock": 18, "expiry": "2027-04-08"}, {"id": 25, "name": "Harina de trigo - Ya (funda 500 g)", "price": 0.95, "stock": 18, "expiry": "2027-01-08"}, {"id": 26, "name": "Harina de trigo - Santa Lucía (funda 500 g)", "price": 0.85, "stock": 15, "expiry": "2027-02-14"}, {"id": 27, "name": "Harina de trigo - Del Sol (funda 500 g)", "price": 0.8, "stock": 15, "expiry": "2027-03-05"}, {"id": 28, "name": "Harina de trigo - Castilla (funda 500 g)", "price": 0.85, "stock": 12, "expiry": "2027-04-19"}, {"id": 29, "name": "Harina de maíz precocida - Harina P.A.N. (funda 1 kg)", "price": 1.75, "stock": 16, "expiry": "2027-05-22"}, {"id": 30, "name": "Harina de maíz precocida - Doña Arepa (funda 1 kg)", "price": 1.6, "stock": 14, "expiry": "2027-04-28"}, {"id": 31, "name": "Polvo de hornear / Gelatina - Royal (sobre / caja)", "price": 0.6, "stock": 30, "expiry": "2027-08-15"}, {"id": 32, "name": "Avena en hojuelas / Molida - Quaker (funda 250 g)", "price": 0.75, "stock": 20, "expiry": "2026-12-28"}, {"id": 33, "name": "Avena en hojuelas - Avena Ya (funda 250 g)", "price": 0.65, "stock": 18, "expiry": "2027-01-18"}, {"id": 34, "name": "Avena en hojuelas - Polaca (funda 250 g)", "price": 0.65, "stock": 15, "expiry": "2027-02-09"}, {"id": 35, "name": "Avena con leche / Cereal - Toni (caja / funda)", "price": 0.85, "stock": 16, "expiry": "2026-12-22"}, {"id": 36, "name": "Corn Flakes / Chocapic / Fitness - Nestlé (caja 300 g)", "price": 2.6, "stock": 10, "expiry": "2027-05-04"}, {"id": 37, "name": "Zucaritas / Corn Flakes - Kellogg's (caja 300 g)", "price": 2.75, "stock": 10, "expiry": "2027-06-11"}, {"id": 38, "name": "Granola / Avena - Nature's Heart (funda 250 g)", "price": 2.4, "stock": 8, "expiry": "2027-04-17"}, {"id": 39, "name": "Atún en aceite / agua - Real (lata 140 g)", "price": 1.35, "stock": 24, "expiry": "2027-10-12"}, {"id": 40, "name": "Atún lomitos en aceite / agua - Van Camp's (lata 140 g)", "price": 1.45, "stock": 24, "expiry": "2027-11-05"}, {"id": 41, "name": "Atún en aceite / Sardinas - Isabel (lata 140 g)", "price": 1.3, "stock": 20, "expiry": "2027-09-18"}, {"id": 42, "name": "Atún en aceite - Campos (lata 140 g)", "price": 1.25, "stock": 18, "expiry": "2027-08-24"}, {"id": 43, "name": "Atún en aceite - Montecristi (lata 140 g)", "price": 1.15, "stock": 18, "expiry": "2027-07-30"}, {"id": 44, "name": "Atún / Sardinas en salsa de tomate - Gustamar (lata 155 g)", "price": 0.95, "stock": 22, "expiry": "2027-08-14"}, {"id": 45, "name": "Sardinas en salsa de tomate - Tariko (lata 155 g)", "price": 0.9, "stock": 20, "expiry": "2027-06-29"}, {"id": 46, "name": "Maíz dulce / Arvejas / Palmito - Snob (lata 300 g)", "price": 1.65, "stock": 12, "expiry": "2027-09-10"}, {"id": 47, "name": "Fréjol negro / Garbanzo cocido - Facundo (lata 300 g)", "price": 1.45, "stock": 12, "expiry": "2027-08-03"}, {"id": 48, "name": "Maíz dulce / Champiñones - Gustadina (lata 300 g)", "price": 1.55, "stock": 12, "expiry": "2027-07-21"}, {"id": 49, "name": "Duraznos en almíbar / Maíz - Del Monte (lata 420 g)", "price": 2.25, "stock": 10, "expiry": "2027-10-25"}, {"id": 50, "name": "Fréjoles / Gandules - Goya (lata 425 g)", "price": 1.75, "stock": 10, "expiry": "2027-09-14"}, {"id": 51, "name": "Mermeladas / Conservas - Helios (frasco 250 g)", "price": 2.1, "stock": 10, "expiry": "2027-11-19"}, {"id": 52, "name": "Jamonilla / Salchichas enlatadas - Plumrose (lata 180 g)", "price": 1.85, "stock": 15, "expiry": "2027-08-29"}, {"id": 53, "name": "Salchichas / Paté enlatado - Oderich (lata 180 g)", "price": 1.35, "stock": 16, "expiry": "2027-07-16"}, {"id": 54, "name": "Jamonilla enlatada - Tulip (lata 200 g)", "price": 1.95, "stock": 12, "expiry": "2027-09-22"}, {"id": 55, "name": "Salchichas enlatadas - La Europea (lata 180 g)", "price": 1.6, "stock": 12, "expiry": "2027-06-15"}, {"id": 56, "name": "Aceite vegetal / Girasol - La Favorita (botella 900 ml)", "price": 2.5, "stock": 18, "expiry": "2027-05-12"}, {"id": 57, "name": "Aceite 100% girasol - Girasol (botella 900 ml)", "price": 2.75, "stock": 15, "expiry": "2027-06-08"}, {"id": 58, "name": "Aceite vegetal - Alesol (botella 900 ml)", "price": 2.3, "stock": 18, "expiry": "2027-04-25"}, {"id": 59, "name": "Aceite de palma / Vegetal - Sabrosón (funda 250 ml)", "price": 0.75, "stock": 25, "expiry": "2027-01-06"}, {"id": 60, "name": "Aceite vegetal - Palma de Oro (botella 900 ml)", "price": 2.2, "stock": 16, "expiry": "2027-03-19"}, {"id": 61, "name": "Aceite vegetal - Cocinero (funda 250 ml)", "price": 0.75, "stock": 24, "expiry": "2027-02-11"}, {"id": 62, "name": "Aceite vegetal - Criollo (botella 900 ml)", "price": 2.25, "stock": 15, "expiry": "2027-04-04"}, {"id": 63, "name": "Aceite de oliva - Carbonell (botella 250 ml)", "price": 3.9, "stock": 8, "expiry": "2027-10-01"}, {"id": 64, "name": "Margarina en tarrina / barra - Bonella (tarrina 250 g)", "price": 1.35, "stock": 16, "expiry": "2027-02-22"}, {"id": 65, "name": "Margarina de mesa - Rama (tarrina 250 g)", "price": 1.3, "stock": 14, "expiry": "2027-03-10"}, {"id": 66, "name": "Margarina de cocina - Regia (barra 250 g)", "price": 1.1, "stock": 15, "expiry": "2027-01-29"}, {"id": 67, "name": "Margarina - Girasol (tarrina 250 g)", "price": 1.4, "stock": 12, "expiry": "2027-03-26"}, {"id": 68, "name": "Margarina - Imperial (barra 200 g)", "price": 0.95, "stock": 15, "expiry": "2027-02-17"}, {"id": 69, "name": "Caldo de gallina / Sazón / Jugo - Maggi (cubo / sobre)", "price": 0.2, "stock": 60, "expiry": "2027-07-08"}, {"id": 70, "name": "Caldo en cubo / Sopas de sobre - Knorr (cubo / sobre)", "price": 0.2, "stock": 50, "expiry": "2027-06-24"}, {"id": 71, "name": "Salsa de tomate / Mayonesa - Los Andes (sachet 100 g)", "price": 0.65, "stock": 24, "expiry": "2027-03-14"}, {"id": 72, "name": "Salsa de tomate / Mayonesa / Mostaza - Gustadina (sachet 100 g)", "price": 0.65, "stock": 24, "expiry": "2027-04-01"}, {"id": 73, "name": "Salsa de tomate ketchup - Heinz (frasco 250 g)", "price": 1.75, "stock": 12, "expiry": "2027-08-19"}, {"id": 74, "name": "Salsa de soya / Salsa china - Oriental (frasco 150 ml)", "price": 0.95, "stock": 18, "expiry": "2027-09-05"}, {"id": 75, "name": "Especias / Condimentos - McCormick (sobre 25 g)", "price": 0.5, "stock": 30, "expiry": "2027-10-18"}, {"id": 76, "name": "Aliño completo / Comino / Pimienta - Ile (sobre 30 g)", "price": 0.45, "stock": 35, "expiry": "2027-08-30"}, {"id": 77, "name": "Sal refinada yodada - Cris-Sal (funda 1 kg)", "price": 0.55, "stock": 25, "expiry": "2027-12-11"}, {"id": 78, "name": "Sal de mesa - Ecuasal (funda 1 kg)", "price": 0.5, "stock": 20, "expiry": "2027-12-11"}, {"id": 79, "name": "Azúcar blanca / Morena - Valdez (funda 1 kg)", "price": 1.15, "stock": 30, "expiry": "2027-07-15"}, {"id": 80, "name": "Azúcar blanca / Morena - San Carlos (funda 1 kg)", "price": 1.15, "stock": 28, "expiry": "2027-06-30"}, {"id": 81, "name": "Azúcar blanca - Monterrey (funda 1 kg)", "price": 1.1, "stock": 20, "expiry": "2027-05-20"}, {"id": 82, "name": "Azúcar blanca - Iancarina (funda 1 kg)", "price": 1.1, "stock": 20, "expiry": "2027-06-12"}, {"id": 83, "name": "Azúcar blanca - La Troncal (funda 1 kg)", "price": 1.1, "stock": 18, "expiry": "2027-05-28"}, {"id": 84, "name": "Café soluble Tradición / Clásico - Nescafé (sobre 10 g)", "price": 0.25, "stock": 60, "expiry": "2027-08-10"}, {"id": 85, "name": "Café soluble - Oro (sobre 10 g)", "price": 0.15, "stock": 60, "expiry": "2027-07-22"}, {"id": 86, "name": "Café soluble - Pres2 (sobre 10 g)", "price": 0.15, "stock": 50, "expiry": "2027-06-19"}, {"id": 87, "name": "Café liofilizado - Buen Día (frasco 50 g)", "price": 2.85, "stock": 10, "expiry": "2027-09-28"}, {"id": 88, "name": "Café tostado y molido - Minerva (funda 200 g)", "price": 2.4, "stock": 12, "expiry": "2027-04-14"}, {"id": 89, "name": "Café liofilizado / Molido - Juan Valdez (frasco 50 g)", "price": 3.5, "stock": 8, "expiry": "2027-10-15"}, {"id": 90, "name": "Café molido - Gardella (funda 200 g)", "price": 2.1, "stock": 10, "expiry": "2027-03-29"}, {"id": 91, "name": "Bebida achocolatada en polvo - Milo (sobre 20 g)", "price": 0.35, "stock": 40, "expiry": "2027-05-07"}, {"id": 92, "name": "Cacao en polvo - Nesquik (sobre 20 g)", "price": 0.3, "stock": 35, "expiry": "2027-04-21"}, {"id": 93, "name": "Cocoa en polvo - Cocoa Ricacao (funda 100 g)", "price": 0.9, "stock": 18, "expiry": "2027-06-14"}, {"id": 94, "name": "Mezcla achocolatada en polvo - Chocolisto (sobre 20 g)", "price": 0.3, "stock": 35, "expiry": "2027-05-16"}, {"id": 95, "name": "Leche entera / Semidescremada UHT - Vita (funda 900 ml)", "price": 1.05, "stock": 24, "expiry": "2026-12-20"}, {"id": 96, "name": "Leche entera UHT / Funda larga vida - Nutri (funda 900 ml)", "price": 1.0, "stock": 24, "expiry": "2026-12-26"}, {"id": 97, "name": "Leche entera / Chocolatada UHT - Toni (cartón 1 L)", "price": 1.25, "stock": 18, "expiry": "2027-01-03"}, {"id": 98, "name": "Leche entera UHT - Reyleche (funda 900 ml)", "price": 0.95, "stock": 20, "expiry": "2026-12-19"}, {"id": 99, "name": "Leche UHT - Parmalat (cartón 1 L)", "price": 1.2, "stock": 12, "expiry": "2027-01-12"}, {"id": 100, "name": "Leche UHT - Alpina (cartón 1 L)", "price": 1.25, "stock": 12, "expiry": "2027-01-15"}, {"id": 101, "name": "Leche UHT - La Vaquita (funda 900 ml)", "price": 0.95, "stock": 18, "expiry": "2026-12-24"}, {"id": 102, "name": "Leche entera en polvo - Nido (funda 120 g)", "price": 1.65, "stock": 15, "expiry": "2027-06-02"}, {"id": 103, "name": "Leche en polvo - Anchor (funda 120 g)", "price": 1.55, "stock": 15, "expiry": "2027-05-24"}, {"id": 104, "name": "Leche en polvo - Klim (funda 120 g)", "price": 1.6, "stock": 12, "expiry": "2027-06-17"}, {"id": 105, "name": "Galletas wafer rellenas - Amor (paquete 100 g)", "price": 0.65, "stock": 24, "expiry": "2027-03-08"}, {"id": 106, "name": "Galletas dulces - Ricas (paquete 120 g)", "price": 0.6, "stock": 24, "expiry": "2027-02-26"}, {"id": 107, "name": "Galletas tipo María - María (paquete 150 g)", "price": 0.65, "stock": 20, "expiry": "2027-04-06"}, {"id": 108, "name": "Galletas saladas - Saltinas (taco 150 g)", "price": 0.75, "stock": 20, "expiry": "2027-03-17"}, {"id": 109, "name": "Galletas semidulces - Ducales (taco 150 g)", "price": 0.95, "stock": 18, "expiry": "2027-04-11"}, {"id": 110, "name": "Galletas saladas individuales - Club Social (paquete 26 g)", "price": 0.35, "stock": 36, "expiry": "2027-02-05"}, {"id": 111, "name": "Galletas de chocolate rellenas - Oreo (paquete 36 g)", "price": 0.45, "stock": 36, "expiry": "2027-05-02"}, {"id": 112, "name": "Galletas saladas - Ritz (paquete 34 g)", "price": 0.4, "stock": 30, "expiry": "2027-03-23"}, {"id": 113, "name": "Galletas rellenas - Festival (paquete 44 g)", "price": 0.4, "stock": 30, "expiry": "2027-04-09"}, {"id": 114, "name": "Galletas con chispas de chocolate - Chokis (paquete 38 g)", "price": 0.45, "stock": 28, "expiry": "2027-03-28"}, {"id": 115, "name": "Galletas rellenas - Muecas (paquete 40 g)", "price": 0.35, "stock": 25, "expiry": "2027-02-12"}, {"id": 116, "name": "Tigretón / Bony / Ronditos - Inalecsa (unidad)", "price": 0.5, "stock": 24, "expiry": "2026-12-27"}, {"id": 117, "name": "Doritos / Ruffles / Lay's / Cheetos - Frito-Lay (funda 40 g)", "price": 0.6, "stock": 30, "expiry": "2027-01-20"}, {"id": 118, "name": "Tostitos / Nachos / Chifles - Inalecsa (funda 45 g)", "price": 0.5, "stock": 25, "expiry": "2027-02-02"}, {"id": 119, "name": "Chifles / Tostado - Sarita (funda 40 g)", "price": 0.35, "stock": 30, "expiry": "2027-01-14"}, {"id": 120, "name": "Tortillas de maíz - Tortolines (funda 45 g)", "price": 0.5, "stock": 24, "expiry": "2027-02-08"}, {"id": 121, "name": "Snacks de maíz - Banchis (funda 35 g)", "price": 0.35, "stock": 30, "expiry": "2027-01-22"}];
+const STORAGE_KEY = 'fefo_inventory_full_v2';
+let inventory = [], currentFilter = 'ALL', searchQuery = '';
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function loadInventory(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s){const p=JSON.parse(s);if(Array.isArray(p)){inventory=p;return;}}}catch(e){}
+  inventory=JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+function saveInventory(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(inventory));}catch(e){}}
+function calcDays(exp,ref){
+  const [ey,em,ed]=exp.split('-').map(Number),[ry,rm,rd]=ref.split('-').map(Number);
+  return Math.round((Date.UTC(ey,em-1,ed)-Date.UTC(ry,rm-1,rd))/86400000);
+}
+function fmtDate(s){const [y,m,d]=s.split('-');return d+'/'+m+'/'+y;}
+function money(v){return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function getStatus(d){return d<0?'DANGER':d<=30?'WARN':'OK';}
+
+function render(){
+  const ref=document.getElementById('refDate').value||todayISO();
+  let c={OK:0,WARN:0,DANGER:0},total=0,risk=0;
+  const rows=inventory.map(i=>{
+    const days=calcDays(i.expiry,ref),status=getStatus(days),val=+(i.price*i.stock).toFixed(2);
+    c[status]++;total+=val;if(status!=='OK')risk+=val;
+    return {...i,days,status,val};
+  }).sort((a,b)=>a.days-b.days);
+  const set=(id,t)=>document.getElementById(id).textContent=t;
+  set('kpiTotalItems',rows.length);set('kpiWarnItems',c.WARN);set('kpiDangerItems',c.DANGER);set('kpiOkItems',c.OK);
+  set('kpiRiskValue',money(risk));set('kpiTotalValue',money(total));
+  const q=searchQuery.toLowerCase();
+  const f=rows.filter(r=>(currentFilter==='ALL'||r.status===currentFilter)&&r.name.toLowerCase().includes(q));
+  const badge={DANGER:'<span class="badge badge-danger">🚨 VENCIDO</span>',WARN:'<span class="badge badge-warn">⚠️ PRÓXIMO A CADUCAR</span>',OK:'<span class="badge badge-ok">🟢 VIGENTE</span>'};
+  document.getElementById('inventoryBody').innerHTML=f.map((r,n)=>`
+    <tr class="${r.status==='WARN'?'row-warn':r.status==='DANGER'?'row-danger':''}">
+      <td>${n+1}</td><td><strong>${esc(r.name)}</strong></td><td>${money(r.price)}</td>
+      <td><div class="stock-controls">
+        <button class="btn btn-sm" data-act="dec" data-id="${r.id}" title="Registrar salida (-1)">-</button>
+        <span class="stock-val">${r.stock}</span>
+        <button class="btn btn-sm" data-act="inc" data-id="${r.id}" title="Registrar entrada (+1)">+</button></div></td>
+      <td>${money(r.val)}</td><td>${fmtDate(r.expiry)}</td><td><strong>${r.days} días</strong></td>
+      <td>${badge[r.status]}</td>
+      <td><button class="btn btn-sm" data-act="del" data-id="${r.id}">Eliminar</button></td></tr>`).join('')
+    || '<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b">No hay productos que coincidan.</td></tr>';
+  set('visibleCount','Mostrando '+f.length+' de '+rows.length+' productos');
+}
+
+document.getElementById('inventoryBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const id=Number(b.dataset.id),it=inventory.find(x=>x.id===id);if(!it)return;
+  if(b.dataset.act==='inc')it.stock++;
+  else if(b.dataset.act==='dec')it.stock=Math.max(0,it.stock-1);
+  else if(b.dataset.act==='del'){if(!confirm('¿Eliminar este producto del inventario?'))return;inventory=inventory.filter(x=>x.id!==id);}
+  saveInventory();render();
+});
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentFilter=btn.dataset.filter;render();
+}));
+document.getElementById('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;render();});
+document.getElementById('refDate').addEventListener('change',render);
+document.getElementById('btnReset').addEventListener('click',()=>{
+  if(!confirm('¿Restaurar los productos y cantidades originales?'))return;
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  loadInventory();render();
+});
+document.getElementById('btnExportCSV').addEventListener('click',()=>{
+  const ref=document.getElementById('refDate').value||todayISO();
+  const rows=[['Producto y Presentación','Precio Unitario ($)','Stock (Unidades)','Valor Total ($)','Fecha de Vencimiento','Días Restantes','Estado de Alerta']];
+  [...inventory].sort((a,b)=>calcDays(a.expiry,ref)-calcDays(b.expiry,ref)).forEach(i=>{
+    const d=calcDays(i.expiry,ref);
+    rows.push(['"'+i.name.replace(/"/g,'""')+'"',i.price.toFixed(2),i.stock,(i.price*i.stock).toFixed(2),fmtDate(i.expiry),d,d<0?'VENCIDO':d<=30?'PRÓXIMO A CADUCAR':'VIGENTE']);
+  });
+  const blob=new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='inventario_fefo_'+ref+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+});
+const modal=document.getElementById('productModal');
+document.getElementById('btnOpenModal').addEventListener('click',()=>modal.classList.add('open'));
+document.getElementById('btnCancelModal').addEventListener('click',()=>modal.classList.remove('open'));
+document.getElementById('productForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  inventory.push({id:inventory.length?Math.max(...inventory.map(x=>x.id))+1:1,
+    name:document.getElementById('prodName').value.trim(),
+    price:parseFloat(document.getElementById('prodPrice').value),
+    stock:parseInt(document.getElementById('prodStock').value,10),
+    expiry:document.getElementById('prodExpiry').value});
+  saveInventory();e.target.reset();modal.classList.remove('open');render();
+});
+document.getElementById('refDate').value=todayISO();
+loadInventory();render();
+</script>
+</body>
+</html>
